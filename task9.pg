@@ -1,0 +1,85 @@
+import random
+
+import pygame as pg
+
+FPS = 999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+WIDTH, HEIGHT = 1000, 600
+BOLWIDTH, BOLHEIGHT = 100, 100
+BROWN = (139, 69, 19)
+GRAY = (169, 169, 169)
+BLUE = (0, 206, 209)
+ORANGE = (255, 69, 0)
+
+class Hari:
+    def __init__(self):
+        self.surface = pg.Surface((BOLWIDTH, BOLHEIGHT), pg.SRCALPHA)
+        self.rect = self.surface.get_rect(centery=150)
+        self.rect.x = 0
+        self.r = random.randint(10, 50)
+        self.color = (random.randint(0, 255), random.randint(0, 255), random.randint(0, 255), random.randint(100, 150))
+        pg.draw.circle(self.surface, self.color, (BOLWIDTH / 2, BOLHEIGHT / 2), self.r)
+        self.khau = random.randint(1, 70)
+
+    def muv(self):
+        self.rect.x += self.khau
+
+        if self.rect.x >= WIDTH:
+            self.khau = -self.khau
+            self.rect.y = 350
+
+        if self.rect.x <= -BOLWIDTH:
+            self.khau = -self.khau
+            self.rect.y = 100
+
+    def draw(self, screen):
+        screen.blit(self.surface, self.rect)
+
+
+
+
+pg.init()
+screen = pg.display.set_mode((WIDTH, HEIGHT))  # здесь можно указать и другие настройки экрана (битовые флаги)
+pg.display.set_caption("Игра")
+clock = pg.time.Clock()
+
+# здесь происходит создание игровых объектов:
+background = pg.Surface((WIDTH, HEIGHT))
+background.fill(BROWN)
+pg.draw.rect(background, GRAY, (0, 100, WIDTH, 100))
+pg.draw.rect(background, GRAY, (0, 350, WIDTH, 100))
+
+cnt = 0
+sharik = []
+sharik.append(Hari())
+sharik.append(Hari())
+
+screen.blit(background, (0, 0))
+for elem in sharik:
+    elem.draw(screen)
+pg.display.update()  # затем обновляем экран, чтобы показать изменения
+
+# главный игровой цикл:
+flag_play = True
+while flag_play:
+    clock.tick(FPS)  # настраиваем FPS (=частоту итераций в секунду)
+    cnt += 1
+    # цикл обработки событий:
+    for event in pg.event.get():
+        if event.type == pg.QUIT:
+            pg.quit()
+            flag_play = False
+            break
+    if not flag_play:
+        break
+
+    pressed = pg.mouse.get_pressed()
+    if pressed[0] and cnt >= 20:
+        sharik.append(Hari())
+        cnt = 0
+    screen.blit(background, (0, 0))
+    for elem in sharik:
+        elem.muv()
+        elem.draw(screen)
+
+
+    pg.display.update()  # обновление экрана, чтобы отобразить новую перерисовку
